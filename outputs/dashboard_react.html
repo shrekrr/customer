@@ -586,7 +586,7 @@
                                     <Pie data={RFM_DATA.map((s) => ({ name: s.segment, value: s.revenue }))} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={85} paddingAngle={3}>
                                         {RFM_DATA.map((s, i) => <Cell key={i} fill={s.color} stroke="none" />)}
                                     </Pie>
-                                    <Tooltip formatter={(v) => `₹${(v / 1000).toFixed(0)}K`} contentStyle={{ background: "#141820", border: `1px solid ${T.border}`, borderRadius: 8, fontFamily: "'IBM Plex Mono',monospace", fontSize: 11 }} />
+                                    <Tooltip formatter={(v) => `₹${(v / 1000).toFixed(0)}K`} contentStyle={{ background: "#FFFFFF", border: `1px solid ${T.border}`, borderRadius: 8, fontFamily: "'IBM Plex Mono',monospace", fontSize: 11 }} />
                                     <Legend formatter={(v) => <span style={{ color: T.sub, fontSize: 10 }}>{v}</span>} />
                                 </PieChart>
                             </ResponsiveContainer>

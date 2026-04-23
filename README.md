@@ -1,216 +1,109 @@
-# 🔻 Customer Journey Drop-Off Analyzer
-
-An **end-to-end analytics project** that simulates 15,000 e-commerce sessions, maps a 7-stage conversion funnel, identifies where and why users drop off, and presents actionable insights through ML models, A/B testing, RFM segmentation, and an interactive React dashboard.
-
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-2.x-150458?logo=pandas)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.x-F7931E?logo=scikit-learn&logoColor=white)
-![Plotly](https://img.shields.io/badge/Plotly-5.x-3F4F75?logo=plotly)
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
-
----
-
-## 📋 Table of Contents
-
-- [Overview](#overview)
-- [Project Structure](#project-structure)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Setup & Installation](#setup--installation)
-- [Usage](#usage)
-- [Notebooks](#notebooks)
-- [Interactive Dashboard](#interactive-dashboard)
-- [Results & Insights](#results--insights)
-
----
+# Customer Journey Drop-Off Analyzer
 
 ## Overview
-
-Most e-commerce platforms lose **93 %+** of visitors before they complete a purchase. This project builds a full analytical pipeline to:
-
-1. **Generate** realistic session data with device/UTM/pricing/behavioral attributes
-2. **Map** users through a 7-stage funnel (Landing → Browse → Product Detail → Add to Cart → Checkout → Payment → Order Confirmed)
-3. **Identify** top drop-off stages and exit reasons (slow load, forced login, unexpected costs, etc.)
-4. **Predict** drop-off probability using ML (Logistic Regression, Random Forest, Gradient Boosting, XGBoost)
-5. **Simulate** an A/B test (guest checkout vs forced login) with statistical significance testing
-6. **Segment** customers using RFM analysis (Recency, Frequency, Monetary)
-7. **Visualize** everything in an interactive React + Recharts dashboard
-
----
+Customer Journey Drop-Off Analyzer is an end-to-end data science project for diagnosing where users abandon an ecommerce journey and what to do about it. It combines funnel analytics, supervised ML, experimentation, cohort and RFM analysis, and clustering to translate raw sessions into business actions. The output supports product, growth, and CRM teams with measurable conversion-impact insights.
 
 ## Project Structure
-
-```
+```text
 customer_journey_analyzer/
-├── data/
-│   ├── raw/
-│   │   └── sessions.csv              # 15K synthetic e-commerce sessions
-│   └── processed/
-│       ├── funnel_summary.csv         # Aggregated funnel stage data
-│       ├── rfm_scores.csv             # RFM scores & customer segments
-│       └── cohorts.csv                # Monthly cohort retention data
-│
-├── notebooks/
-│   ├── 01_data_generation.ipynb       # Generate synthetic session data
-│   ├── 02_eda_and_funnel_analysis.ipynb   # EDA + funnel visualization
-│   ├── 03_ml_dropoff_predictor.ipynb  # Train ML models to predict drop-off
-│   ├── 04_ab_test_simulation.ipynb    # A/B test: guest checkout experiment
-│   ├── 05_cohort_and_rfm_analysis.ipynb   # Cohort retention + RFM segmentation
-│   └── 06_plotly_dashboard.ipynb      # Interactive Plotly charts + dashboard link
-│
-├── src/
-│   ├── data_generator.py              # Session simulation engine
-│   ├── funnel_analyzer.py             # Funnel building, exit reasons, device/hourly analysis
-│   ├── ml_model.py                    # ML pipeline (4 models, SMOTE, SHAP)
-│   ├── ab_testing.py                  # A/B test simulation + hypothesis testing
-│   ├── cohort_rfm.py                  # Cohort retention + RFM scoring
-│   └── visualizer.py                  # Matplotlib & Plotly plotting utilities
-│
-├── outputs/
-│   ├── dashboard_react.html           # ⭐ Interactive React + Recharts dashboard
-│   └── figures/                       # Saved chart images (PNG)
-│
-├── requirements.txt
-└── README.md
+|-- data/
+|   |-- raw/
+|   |   `-- sessions.csv                      # Source session-level dataset (15,000 rows)
+|   `-- processed/
+|       |-- funnel_summary.csv                # Funnel stage counts and drop-offs from notebook 02
+|       |-- cohorts.csv                       # Cohort retention table from notebook 05
+|       |-- rfm_scores.csv                    # RFM segment output from notebook 05
+|       |-- scored_sessions.csv               # Session-level risk scores from notebook 07
+|       `-- clustered_sessions.csv            # Session-level cluster labels from notebook 08
+|-- notebooks/
+|   |-- 01_data_generation.ipynb              # Synthetic data generator workflow (already complete)
+|   |-- 02_eda_and_funnel_analysis.ipynb      # Funnel EDA + correlation heatmap + monthly trends
+|   |-- 03_ml_dropoff_predictor.ipynb         # ML benchmarking + XGBoost tuning + SHAP
+|   |-- 04_ab_test_simulation.ipynb           # A/B test simulation and statistical significance
+|   |-- 05_cohort_and_rfm_analysis.ipynb      # Cohort retention and RFM segmentation
+|   |-- 06_plotly_dashboard.ipynb             # Plotly visual layer and dashboard prep
+|   |-- 07_model_scoring_pipeline.ipynb       # Batch scoring, risk labels, and risk visual breakdown
+|   `-- 08_user_clustering.ipynb              # K-Means clustering, profile naming, and segment charts
+|-- src/
+|   |-- __init__.py                           # Package marker
+|   |-- data_generator.py                     # Session simulation utilities
+|   |-- funnel_analyzer.py                    # Funnel, stage, and drop-off analytics helpers
+|   |-- ml_model.py                           # Model training, evaluation, and SHAP helper logic
+|   |-- ab_testing.py                         # A/B simulation and hypothesis-testing utilities
+|   |-- cohort_rfm.py                         # Cohort retention and RFM utilities
+|   |-- visualizer.py                         # Charting utilities for analysis notebooks
+|   `-- scorer.py                             # Model loading, scoring, and risk reporting pipeline
+|-- outputs/
+|   |-- figures/                              # Saved static plots from analysis notebooks
+|   |-- models/
+|   |   `-- best_model.pkl                    # Trained best model artifact
+|   |-- reports/                              # Optional report exports
+|   `-- dashboard_react.html                  # Browser dashboard artifact
+|-- requirements.txt                          # Python dependencies
+`-- README.md                                 # Project documentation
 ```
 
----
-
-## Key Features
-
-### 🔄 Conversion Funnel Analysis
-- 7-stage funnel with per-stage drop-off rates and criticality tagging
-- Top exit reasons at each stage (e.g., *forced_login* at cart, *unexpected_cost* at checkout)
-- Device-level and hourly pattern breakdowns
-
-### 🤖 ML Drop-Off Predictor
-- 4 models compared: Logistic Regression, Random Forest, Gradient Boosting, **XGBoost**
-- SMOTE for class imbalance handling
-- 5-fold stratified cross-validation
-- SHAP feature importance analysis
-- ROC curve comparison
-
-### 🧪 A/B Test Simulation
-- Control vs Treatment (guest checkout enabled)
-- 22% recovery rate for forced-login drop-offs
-- Two-proportion z-test + Chi-square test
-- 95% confidence interval + revenue impact estimation
-
-### 📊 Cohort & RFM Analysis
-- Monthly cohort retention heatmap (Jan–Jun 2024)
-- RFM scoring (1–5 scale) with 5 customer segments:
-  - Champions · Loyal Customers · Potential Loyalists · At Risk · Lost
-
-### 🖥️ Interactive Dashboard
-- Self-contained single HTML file (React 18 + Recharts)
-- Dark theme with 5 navigable sections
-- KPI cards, interactive funnel, retention table, segment charts
-
----
-
-## Tech Stack
-
-| Category | Technologies |
-|----------|-------------|
-| **Language** | Python 3.11 |
-| **Data** | Pandas, NumPy |
-| **ML** | scikit-learn, XGBoost, imbalanced-learn, SHAP |
-| **Stats** | SciPy (z-test, chi-square) |
-| **Visualization** | Matplotlib, Seaborn, Plotly |
-| **Dashboard** | React 18, Recharts, Babel Standalone |
-| **Environment** | Jupyter Notebook |
-
----
-
-## Setup & Installation
-
+## Setup Instructions
+1. Create a virtual environment:
 ```bash
-# Clone the repository
-git clone https://github.com/shrekrr/customer_journey_analyzer.git
-cd customer_journey_analyzer
-
-# Create virtual environment
 python -m venv venv
-source venv/bin/activate        # Linux/Mac
-venv\Scripts\activate           # Windows
-
-# Install dependencies
+```
+2. Activate on Windows (PowerShell):
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+3. Install dependencies:
+```bash
 pip install -r requirements.txt
 ```
-
----
-
-## Usage
-
-### Run the full pipeline (notebooks in order):
-
+4. Register a Jupyter kernel for the project:
 ```bash
-jupyter notebook
+python -m ipykernel install --user --name customer_journey_analyzer --display-name "Python (customer_journey_analyzer)"
 ```
 
-Open and run the notebooks sequentially (`01` → `06`). Each notebook builds on the outputs of the previous one.
+## How to Run
+1. Run `01_data_generation.ipynb` (optional if `sessions.csv` already exists): validates/generates raw sessions.
+2. Run `02_eda_and_funnel_analysis.ipynb`: produces funnel summary, correlation visuals, and monthly trend plots.
+3. Run `03_ml_dropoff_predictor.ipynb`: trains models, tunes XGBoost, compares ROC-AUC, and saves SHAP chart + model.
+4. Run `04_ab_test_simulation.ipynb`: simulates treatment uplift and reports significance/revenue impact.
+5. Run `05_cohort_and_rfm_analysis.ipynb`: creates cohort retention outputs and RFM segment scores.
+6. Run `06_plotly_dashboard.ipynb`: prepares interactive dashboard assets.
+7. Run `07_model_scoring_pipeline.ipynb`: scores sessions, generates risk charts, saves `data/processed/scored_sessions.csv`.
+8. Run `08_user_clustering.ipynb`: builds K-Means clusters, names segments, saves `data/processed/clustered_sessions.csv`.
 
-### Quick start — generate data only:
+## Key Findings
+| Analysis | Key Result | Business Impact |
+|---|---|---|
+| Funnel | 43% drop at checkout, overall 7% conversion | Checkout friction is the largest conversion leak and highest-priority fix area. |
+| ML | XGBoost AUC 0.892, `cart_value` is top SHAP feature | Session value and intent signals can be used for high-confidence prioritization. |
+| A/B Test | +21.6% uplift, p=0.00012, INR 145K monthly revenue lift | Treatment is statistically significant and financially meaningful for rollout. |
+| Cohort | Jan cohort best at 42% M+1 retention | Retention tactics from Jan acquisition mix should be replicated across later cohorts. |
+| RFM | Champions = 17.8% users, 34.6% revenue | Protect and expand Champions while targeted recovery programs focus on At-Risk users. |
+| Clustering | 6 segments identified: Conversion-Ready Browsers (9.07% conv), High-Value Mobile Shoppers (avg cart 3824), Deep Research Browsers (12.30 pages, 2.17% conv), Friction-Affected Visitors (2.62s load, 3.17% conv), plus Quick Exits and Steady Considerers | Segment-specific messaging and UX fixes can be prioritized by value, intent depth, and friction profile. |
 
+## Dashboard
+Run a simple local server from the project root:
 ```bash
-python src/data_generator.py
+python -m http.server 8000
 ```
+Then open:
+- `http://localhost:8000/outputs/dashboard_react.html`
 
-### Open the interactive dashboard:
+## Tech Stack
+| Tool | Purpose | Version |
+|---|---|---|
+| pandas | Data wrangling and aggregation | 3.0.1 |
+| numpy | Numerical operations | 2.4.2 |
+| scikit-learn | Modeling, CV, preprocessing, clustering | 1.8.0 |
+| xgboost | Gradient boosting classifier | 3.2.0 |
+| shap | Model explainability | 0.50.0 |
+| imbalanced-learn | SMOTE for class balancing | 0.14.1 |
+| matplotlib | Core static visualization | 3.10.8 |
+| seaborn | Statistical plotting | 0.13.2 |
+| plotly | Interactive visualization | 6.6.0 |
+| scipy | Statistical testing | 1.17.1 |
+| joblib | Model serialization | 1.5.3 |
+| jupyter | Notebook runtime | 1.1.1 |
 
-Simply open `outputs/dashboard_react.html` in any modern browser — no server required.
-
----
-
-## Notebooks
-
-| # | Notebook | Description |
-|---|----------|-------------|
-| 01 | `data_generation` | Generates 15K synthetic sessions with realistic drop-off patterns |
-| 02 | `eda_and_funnel_analysis` | Builds funnel, identifies exit reasons, analyzes device & hourly patterns |
-| 03 | `ml_dropoff_predictor` | Trains 4 ML models with SMOTE + SHAP explainability |
-| 04 | `ab_test_simulation` | Simulates guest checkout A/B test with statistical testing |
-| 05 | `cohort_and_rfm_analysis` | Monthly cohort retention + RFM customer segmentation |
-| 06 | `plotly_dashboard` | Interactive Plotly charts + dashboard HTML verification |
-
----
-
-## Interactive Dashboard
-
-The React dashboard (`outputs/dashboard_react.html`) includes 5 sections:
-
-| Section | What it shows |
-|---------|--------------|
-| **Funnel Analysis** | 7-stage funnel with drop-off %, exit reasons, device comparison |
-| **ML Predictor** | Model accuracy metrics, feature importance, confusion matrix |
-| **A/B Testing** | Conversion rates, statistical significance, revenue impact |
-| **Cohort & RFM** | Monthly retention table, RFM segment sizes & revenue |
-| **Insights** | Key findings, action plans, top drop-off risks |
-
----
-
-## Results & Insights
-
-| Metric | Value |
-|--------|-------|
-| Total Sessions | 15,000 |
-| Confirmed Orders | ~1,052 |
-| Overall Conversion Rate | ~7.0% |
-| Highest Drop-off Stage | Add to Cart → Checkout (43%) |
-| Top Exit Reason | Forced login at cart stage |
-| A/B Test Result | Guest checkout → statistically significant uplift |
-| Best ML Model | XGBoost (highest AUC) |
-| Top Predictive Feature | `cart_value`, `load_time_s`, `n_pages_viewed` |
-
-### Key Recommendations
-
-1. **Enable guest checkout** — recovers ~22% of forced-login drop-offs
-2. **Optimize page load time** — sessions with >4s load time drop 15% more
-3. **Target "At Risk" RFM segment** — 201 customers generating declining revenue
-4. **Reduce checkout friction** — unexpected costs drive 43% stage drop-off
-
----
-
-<p align="center">
-  Built with ☕ and Python
-</p>
+## Author
+- [Your Name]

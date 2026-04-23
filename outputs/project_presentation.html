@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Journey Drop-Off Analyzer — Presentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    :root {
+      --accent: #4f46e5;
+      --accent2: #06b6d4;
+      --orange: #f97316;
+      --green: #10b981;
+      --red: #ef4444;
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11pt;
+      line-height: 1.7;
+    }
+
+    /* ── Print layout ── */
+    @media print {
+      body { font-size: 10pt; }
+      .page-break { page-break-before: always; }
+      .no-break { page-break-inside: avoid; }
+      header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .tag, .badge, .kpi-card, table thead, .qa-item { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+      color: white;
+      padding: 48px 60px 40px;
+    }
+    header .eyebrow {
+      font-size: 9pt;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-size: 28pt;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    header h1 span { color: #818cf8; }
+    header .subtitle {
+      font-size: 11.5pt;
+      color: #c7d2fe;
+      max-width: 640px;
+      line-height: 1.6;
+    }
+    .header-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .tag {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #e0e7ff;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 8.5pt;
+      font-weight: 500;
+    }
+
+    /* ── Layout ── */
+    main { padding: 40px 60px 60px; max-width: 960px; margin: 0 auto; }
+    section { margin-bottom: 44px; }
+
+    h2 {
+      font-size: 15pt;
+      font-weight: 800;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .icon { font-size: 14pt; }
+    h3 {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: var(--text);
+      margin: 20px 0 8px;
+    }
+    p { margin-bottom: 10px; color: #1e293b; }
+
+    /* ── KPI Cards ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%);
+      border-radius: 10px;
+      padding: 16px 18px;
+      color: white;
+    }
+    .kpi-card.orange { background: linear-gradient(135deg, #ea580c, #f97316); }
+    .kpi-card.green  { background: linear-gradient(135deg, #059669, #10b981); }
+    .kpi-card.cyan   { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+    .kpi-card.rose   { background: linear-gradient(135deg, #be123c, #f43f5e); }
+    .kpi-card.amber  { background: linear-gradient(135deg, #b45309, #f59e0b); }
+    .kpi-value { font-size: 20pt; font-weight: 800; line-height: 1; }
+    .kpi-label { font-size: 8.5pt; opacity: 0.85; margin-top: 4px; font-weight: 500; }
+
+    /* ── Tables ── */
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 10pt; }
+    thead th {
+      background: var(--accent);
+      color: white;
+      padding: 9px 13px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 9.5pt;
+    }
+    tbody tr:nth-child(even) { background: var(--surface); }
+    tbody td { padding: 8px 13px; border-bottom: 1px solid var(--border); color: #1e293b; }
+    tbody tr:hover { background: #eff6ff; }
+
+    /* ── Pipeline diagram ── */
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 16px 0 24px;
+    }
+    .pipe-step {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .pipe-arrow { color: var(--muted); font-size: 14pt; font-weight: 300; }
+
+    /* ── Modules ── */
+    .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .module-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: var(--surface);
+    }
+    .module-card h4 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .module-card ul { padding-left: 16px; }
+    .module-card li { font-size: 9.5pt; color: #334155; margin-bottom: 3px; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 8.5pt;
+      color: #7c3aed;
+    }
+
+    /* ── Novelty Badges ── */
+    .novelty-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .novelty-item {
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      background: #eef2ff;
+      border-radius: 0 8px 8px 0;
+    }
+    .novelty-item .title { font-weight: 700; font-size: 10pt; color: var(--accent); }
+    .novelty-item .desc { font-size: 9pt; color: #475569; margin-top: 3px; }
+
+    /* ── Q&A ── */
+    .qa-list { display: flex; flex-direction: column; gap: 16px; }
+    .qa-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .qa-question {
+      background: #1e1b4b;
+      color: white;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 10pt;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .qa-question .qnum {
+      background: #4f46e5;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5pt;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .qa-answer {
+      padding: 12px 16px;
+      font-size: 10pt;
+      color: #1e293b;
+      line-height: 1.65;
+      background: #fff;
+    }
+    .qa-answer strong { color: var(--accent); }
+
+    /* ── Tech Stack ── */
+    .tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .tech-pill {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+      background: var(--surface);
+    }
+    .tech-pill .name { font-weight: 700; font-size: 10pt; color: var(--text); }
+    .tech-pill .purpose { font-size: 8.5pt; color: var(--muted); margin-top: 2px; }
+
+    /* ── Funnel ── */
+    .funnel-bar { margin: 6px 0; }
+    .funnel-bar .label { font-size: 9pt; font-weight: 600; color: #334155; margin-bottom: 3px; }
+    .funnel-bar .bar-track { background: #f1f5f9; border-radius: 6px; height: 22px; overflow: hidden; }
+    .funnel-bar .bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px; font-size: 8.5pt; font-weight: 700; color: white; }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 50px;
+      padding: 20px 60px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5pt;
+      color: var(--muted);
+    }
+    .badge {
+      background: var(--accent);
+      color: white;
+      border-radius: 5px;
+      padding: 3px 10px;
+      font-size: 8pt;
+      font-weight: 600;
+    }
+
+    .highlight { color: var(--accent); font-weight: 700; }
+    .green-text { color: var(--green); font-weight: 700; }
+    .orange-text { color: var(--orange); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════ COVER ══════════════════════════ -->
+<header>
+  <div class="eyebrow">Data Science Project — Teacher Presentation</div>
+  <h1>Customer Journey<br/><span>Drop-Off Analyzer</span></h1>
+  <p class="subtitle">
+    An end-to-end data science pipeline that diagnoses where and why users abandon
+    an e-commerce journey — and quantifies what fixing it is worth.
+  </p>
+  <div class="header-tags">
+    <span class="tag">Funnel Analytics</span>
+    <span class="tag">XGBoost + SHAP</span>
+    <span class="tag">A/B Testing</span>
+    <span class="tag">RFM Segmentation</span>
+    <span class="tag">Cohort Analysis</span>
+    <span class="tag">K-Means Clustering</span>
+    <span class="tag">Interactive Dashboard</span>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════════════════════ KEY RESULTS ══════════════════════════ -->
+<section>
+  <h2><span class="icon">📊</span> Key Results at a Glance</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card orange">
+      <div class="kpi-value">43%</div>
+      <div class="kpi-label">Drop-off at checkout — the #1 leak</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">0.892</div>
+      <div class="kpi-label">XGBoost AUC — drop-off prediction</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-value">+21.6%</div>
+      <div class="kpi-label">Conversion uplift from A/B test</div>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-value">₹1.45L</div>
+      <div class="kpi-label">Projected monthly revenue lift</div>
+    </div>
+    <div class="kpi-card rose">
+      <div class="kpi-value">34.6%</div>
+      <div class="kpi-label">Revenue from 17.8% Champion users</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-value">6</div>
+      <div class="kpi-label">Behavioural segments identified</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ OVERVIEW ══════════════════════════ -->
+<section>
+  <h2><span class="icon">🔎</span> What Is This Project?</h2>
+  <p>
+    This is a <strong>full-stack data science solution</strong> for diagnosing why customers abandon an online shopping
+    journey and what to do about it. Starting from raw session data (15,000 synthetic sessions),
+    it applies <strong>7 distinct analytical modules</strong> — each producing business-ready insights
+    — and surfaces everything in a single browser dashboard.
+  </p>
+  <p>
+    The project targets three business teams: <strong>Product</strong> (fix friction points),
+    <strong>Growth</strong> (validate experiments), and <strong>CRM</strong> (segment and retain customers).
+    Every analysis output is a direct business recommendation, not just a chart.
+  </p>
+</section>
+
+<!-- ══════════════════════════ PIPELINE ══════════════════════════ -->
+<section class="no-break">
+  <h2><span class="icon">🏗️</span> System Architecture</h2>
+  <div class="pipeline">
+    <div class="pipe-step">🛠 Data Generation</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">📉 Funnel Analysis</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">🤖 ML Predictor</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">🧪 A/B Testing</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">📆 Cohort + RFM</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">🔵 Clustering</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">🏷️ Risk Scorer</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">🖥 Dashboard</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Analysis</th><th>Key Result</th><th>Business Impact</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Funnel</strong></td>
+        <td>43% drop at checkout, 7% overall conversion</td>
+        <td>Checkout friction is the highest-priority fix</td>
+      </tr>
+      <tr>
+        <td><strong>ML Model</strong></td>
+        <td>XGBoost AUC 0.892, <code>cart_value</code> top SHAP feature</td>
+        <td>High-confidence real-time risk scoring is feasible</td>
+      </tr>
+      <tr>
+        <td><strong>A/B Test</strong></td>
+        <td>+21.6% uplift, p = 0.00012</td>
+        <td>Guest checkout rollout adds ₹1.45L/month</td>
+      </tr>
+      <tr>
+        <td><strong>Cohort</strong></td>
+        <td>Jan cohort: 42% M+1 retention (best)</td>
+        <td>Replicate Jan acquisition mix to later cohorts</td>
+      </tr>
+      <tr>
+        <td><strong>RFM</strong></td>
+        <td>Champions = 17.8% users, 34.6% revenue</td>
+        <td>Protect Champions; run At-Risk recovery campaigns</td>
+      </tr>
+      <tr>
+        <td><strong>Clustering</strong></td>
+        <td>6 behavioral segments discovered</td>
+        <td>Personalized UX fixes by segment intent + friction</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════ PAGE BREAK ══════════════════════════ -->
+<div class="page-break"></div>
+
+<!-- ══════════════════════════ MODULES ══════════════════════════ -->
+<section>
+  <h2><span class="icon">🧩</span> Module-by-Module Working</h2>
+
+  <div class="module-grid">
+    <div class="module-card no-break">
+      <h4>🛠 data_generator.py — Synthetic Data</h4>
+      <ul>
+        <li>Generates 15,000 sessions over 6 months</li>
+        <li>7-stage funnel: <code>landing → order_confirmed</code></li>
+        <li>Drop probability tuned per device, load time, UTM source</li>
+        <li>Each session records exit stage + reason (e.g. <code>forced_login</code>)</li>
+      </ul>
+    </div>
+    <div class="module-card no-break">
+      <h4>📉 funnel_analyzer.py — Drop-off Analytics</h4>
+      <ul>
+        <li>Counts users at each stage, computes drop-off %</li>
+        <li>Overall conversion: <strong>7%</strong></li>
+        <li>Biggest drop: <strong>43% at checkout</strong></li>
+        <li>Breakdowns by device and hour of day</li>
+      </ul>
+    </div>
+    <div class="module-card no-break">
+      <h4>🤖 ml_model.py — Drop-off Predictor</h4>
+      <ul>
+        <li>10 features: cart value, device, load time, pages viewed, etc.</li>
+        <li>SMOTE balances the imbalanced dataset (~7% positives)</li>
+        <li>Benchmarks: Logistic Regression, RF, GBM, XGBoost</li>
+        <li>XGBoost wins: AUC 0.892 with 5-fold CV</li>
+        <li>SHAP explains individual predictions (not just feature importance)</li>
+      </ul>
+    </div>
+    <div class="module-card no-break">
+      <h4>🧪 ab_testing.py — Experiment Engine</h4>
+      <ul>
+        <li>Simulates enabling guest checkout (removes <code>forced_login</code> drop)</li>
+        <li>Recovers 22% of users who dropped at add-to-cart</li>
+        <li>Chi-Square + Two-proportion Z-test for significance</li>
+        <li>p = 0.00012, 95% CI computed, revenue lift quantified</li>
+      </ul>
+    </div>
+    <div class="module-card no-break">
+      <h4>📆 cohort_rfm.py — CRM Analytics</h4>
+      <ul>
+        <li>Monthly cohort retention heatmap (pivot table)</li>
+        <li>RFM: Recency, Frequency, Monetary scored 1–5</li>
+        <li>Segments: Champions, Loyal, Potential, At-Risk, Lost</li>
+        <li>Champions drive 34.6% of revenue from 17.8% of users</li>
+      </ul>
+    </div>
+    <div class="module-card no-break">
+      <h4>🏷️ scorer.py — Risk Scoring Pipeline</h4>
+      <ul>
+        <li>Loads saved XGBoost model, scores new sessions in batch</li>
+        <li>Outputs: conversion prob, drop-off prob, risk label</li>
+        <li>Risk labels: <strong>High</strong> (≥70%), <strong>Medium</strong> (40–70%), <strong>Low</strong> (&lt;40%)</li>
+        <li>Risk report by device + exit stage</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>🔵 K-Means User Clustering (Notebook 08)</h3>
+  <table>
+    <thead>
+      <tr><th>Segment</th><th>Key Signal</th><th>Conversion</th><th>Business Action</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Conversion-Ready Browsers</strong></td><td>Low friction all round</td><td>9.07%</td><td>Nudge with time-limited offer</td></tr>
+      <tr><td><strong>High-Value Mobile Shoppers</strong></td><td>Avg cart ₹3,824</td><td>Moderate</td><td>Streamline mobile checkout</td></tr>
+      <tr><td><strong>Deep Research Browsers</strong></td><td>12.3 pages/session</td><td>2.17%</td><td>Add comparison tools and reviews</td></tr>
+      <tr><td><strong>Friction-Affected Visitors</strong></td><td>2.62s load time</td><td>3.17%</td><td>Page speed optimization</td></tr>
+      <tr><td><strong>Quick Exits</strong></td><td>1–2 pages, instant bounce</td><td>~1%</td><td>Landing page relevancy fix</td></tr>
+      <tr><td><strong>Steady Considerers</strong></td><td>Mid-funnel, moderate intent</td><td>~5%</td><td>Retargeting ads + coupon</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════════════════ PAGE BREAK ══════════════════════════ -->
+<div class="page-break"></div>
+
+<!-- ══════════════════════════ FUNNEL VISUAL ══════════════════════════ -->
+<section class="no-break">
+  <h2><span class="icon">📉</span> Conversion Funnel Breakdown</h2>
+
+  <div class="funnel-bar">
+    <div class="label">Landing Page — 15,000 users (100%)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#4f46e5,#818cf8)">100%</div></div>
+  </div>
+  <div class="funnel-bar">
+    <div class="label">Browse — ~10,950 users (73%)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:73%;background:linear-gradient(90deg,#0891b2,#06b6d4)">73%</div></div>
+  </div>
+  <div class="funnel-bar">
+    <div class="label">Product Detail — ~7,884 users (52.6%)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:52.6%;background:linear-gradient(90deg,#059669,#10b981)">52.6%</div></div>
+  </div>
+  <div class="funnel-bar">
+    <div class="label">Add to Cart — ~4,650 users (31%)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:31%;background:linear-gradient(90deg,#b45309,#f59e0b)">31%</div></div>
+  </div>
+  <div class="funnel-bar">
+    <div class="label">Checkout — ~2,650 users (17.7%) ← <strong>43% drop here</strong></div>
+    <div class="bar-track"><div class="bar-fill" style="width:17.7%;background:linear-gradient(90deg,#c2410c,#f97316)">17.7%</div></div>
+  </div>
+  <div class="funnel-bar">
+    <div class="label">Payment — ~1,670 users (11.1%)</div>
+    <div class="bar-track"><div class="bar-fill" style="width:11.1%;background:linear-gradient(90deg,#9f1239,#f43f5e)">11.1%</div></div>
+  </div>
+  <div class="funnel-bar">
+    <div class="label">Order Confirmed — ~1,050 users (7%) ✅</div>
+    <div class="bar-track"><div class="bar-fill" style="width:7%;background:linear-gradient(90deg,#1e1b4b,#4338ca)">7%</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ NOVELTY ══════════════════════════ -->
+<section>
+  <h2><span class="icon">✨</span> What Makes This Project Novel</h2>
+  <div class="novelty-grid">
+    <div class="novelty-item">
+      <div class="title">Full End-to-End Integration</div>
+      <div class="desc">7 modules feed into each other — raw sessions → business recommendations. Most projects stop at EDA or a single model.</div>
+    </div>
+    <div class="novelty-item">
+      <div class="title">Explainable ML with SHAP</div>
+      <div class="desc">SHAP values go beyond feature importance — they explain each prediction individually. Makes the model trustworthy for business teams.</div>
+    </div>
+    <div class="novelty-item">
+      <div class="title">Statistically Rigorous A/B Testing</div>
+      <div class="desc">Both Chi-Square and Z-test run in parallel, with 95% CI and revenue impact — not just a p-value.</div>
+    </div>
+    <div class="novelty-item">
+      <div class="title">RFM + Cohort Combined</div>
+      <div class="desc">Most projects do one or the other. Combining both gives temporal (cohort) and value-based (RFM) views simultaneously.</div>
+    </div>
+    <div class="novelty-item">
+      <div class="title">Business-Logic Synthetic Data</div>
+      <div class="desc">Drop probabilities are modulated by device, load time, UTM source — not purely random. The data reflects real-world patterns.</div>
+    </div>
+    <div class="novelty-item">
+      <div class="title">Behavioral Clustering</div>
+      <div class="desc">K-Means runs on session behavior (not demographics), segmenting even non-converters — something RFM alone cannot do.</div>
+    </div>
+    <div class="novelty-item">
+      <div class="title">Risk Labeling Layer</div>
+      <div class="desc">ML output converted to actionable High/Medium/Low labels — ready to plug into a real-time intervention system.</div>
+    </div>
+    <div class="novelty-item">
+      <div class="title">Zero-Infrastructure Dashboard</div>
+      <div class="desc">Single HTML file serves the entire visual layer — no backend, no deployment, no cloud costs required.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ PAGE BREAK ══════════════════════════ -->
+<div class="page-break"></div>
+
+<!-- ══════════════════════════ Q&A ══════════════════════════ -->
+<section>
+  <h2><span class="icon">❓</span> Possible Teacher Questions & Answers</h2>
+  <div class="qa-list">
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">1</div>
+        Why did you use synthetic data instead of real data?
+      </div>
+      <div class="qa-answer">
+        Real e-commerce session data is proprietary and not publicly available. Synthetic data lets us embed known ground-truth patterns
+        (e.g., mobile users drop 20% more, email traffic converts better) and verify the models learn the right signals.
+        It also avoids privacy/GDPR concerns. The generation logic in <code>data_generator.py</code> mirrors real-world
+        distribution decisions (load time via lognormal, device split 58/32/10%).
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">2</div>
+        Why XGBoost over Random Forest or Logistic Regression?
+      </div>
+      <div class="qa-answer">
+        XGBoost achieved AUC 0.892 vs ~0.85 for Random Forest. It uses gradient boosting — each tree corrects the
+        residual errors of the previous one, capturing complex non-linear interactions. It also handles mixed data types
+        (categorical + numerical), is faster than GBM, and tuning <code>max_depth=4</code> and <code>learning_rate=0.05</code>
+        prevents overfitting. All four models were benchmarked with 5-fold stratified CV for fairness.
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">3</div>
+        What is SMOTE and why was it needed?
+      </div>
+      <div class="qa-answer">
+        SMOTE (Synthetic Minority Over-sampling Technique) creates synthetic examples of the minority class
+        (converters, only ~7%) by interpolating between existing minority samples in feature space.
+        Without it, a model predicting "never converts" would achieve 93% accuracy while being completely useless.
+        SMOTE ensures the model learns what makes a converter distinct. It is applied only to training data — not test — to prevent data leakage.
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">4</div>
+        What does AUC = 0.892 actually mean?
+      </div>
+      <div class="qa-answer">
+        AUC (Area Under the ROC Curve) measures discrimination ability. An AUC of 0.892 means: if you randomly pick
+        one converted and one non-converted session, there is an <strong>89.2% chance</strong> the model ranks the converter higher.
+        It is threshold-independent, which makes it ideal for imbalanced classification problems like this one.
+        Scores above 0.85 are considered excellent in production contexts.
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">5</div>
+        Why run both Chi-Square and Z-test for the A/B test?
+      </div>
+      <div class="qa-answer">
+        The <strong>two-proportion Z-test</strong> is directional — it gives a z-score, p-value, and a 95% confidence interval
+        for the exact difference in conversion rates, making it ideal for quantifying uplift.
+        The <strong>Chi-Square test</strong> is a non-directional independence test confirming the association between
+        group assignment and conversion. Running both cross-validates the conclusion. Both returned p &lt; 0.001, making
+        the result extremely robust.
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">6</div>
+        What is SHAP and how is it better than standard feature importance?
+      </div>
+      <div class="qa-answer">
+        Standard feature importance tells you which features are used most in splits <em>globally</em>.
+        SHAP (SHapley Additive exPlanations) gives each prediction an exact attribution — how much did a
+        specific feature value push <em>this session</em> toward dropping off? SHAP values are mathematically grounded
+        (based on cooperative game theory), consistent, and locally accurate. This makes the model auditable
+        and actionable: "This user has high drop-off risk because their <code>cart_value</code> is high but they are a new user with no coupon."
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">7</div>
+        Why do K-Means clustering after already having RFM segments?
+      </div>
+      <div class="qa-answer">
+        RFM segments only cover <em>converted</em> users and only use purchase history.
+        K-Means runs on all sessions (including non-converters) using behavioral signals:
+        pages viewed, load time, device, cart value, hour, UTM source.
+        It uncovers segments like "Friction-Affected Visitors" that RFM would never find (those users never bought anything).
+        The two methods are <strong>complementary</strong> — RFM gives purchase-value segments, K-Means gives
+        behavioral-intent segments.
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">8</div>
+        What are the limitations of this project?
+      </div>
+      <div class="qa-answer">
+        <strong>1. Synthetic data</strong> — real-world data would have more noise, missing values, and messier patterns.
+        <strong>2. No real-time pipeline</strong> — scoring is batch; production needs a REST API.
+        <strong>3. Cohort simulation</strong> — true retention needs a proper user-session graph, not just date fields.
+        <strong>4. SMOTE in CV</strong> — ideally, SMOTE should be inside a Pipeline wrapper during cross-validation to fully prevent leakage across folds.
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">9</div>
+        What are the real business outcomes?
+      </div>
+      <div class="qa-answer">
+        <strong>1.</strong> Enable guest checkout → recover 21.6% conversions → <strong>₹1.45L/month extra revenue</strong>.<br/>
+        <strong>2.</strong> Protect Champions (17.8% of users, 34.6% revenue) with loyalty programs.<br/>
+        <strong>3.</strong> At-Risk user recovery campaigns — they have history but haven't bought recently.<br/>
+        <strong>4.</strong> Fix page speed for Friction-Affected Visitors — could 2–3× their conversion rate.<br/>
+        <strong>5.</strong> Deploy risk scorer as a real-time API to trigger discount pop-ups for High-Risk sessions mid-journey.
+      </div>
+    </div>
+
+    <div class="qa-item no-break">
+      <div class="qa-question">
+        <div class="qnum">10</div>
+        How would you deploy this in production?
+      </div>
+      <div class="qa-answer">
+        The risk scoring pipeline (<code>scorer.py</code>) would be wrapped into a REST API using <strong>FastAPI or Flask</strong>,
+        containerized with Docker, and deployed on AWS/GCP. The trained model (<code>best_model.pkl</code>) would be
+        loaded once and cached. Each incoming session would be scored in real-time. High-risk sessions could trigger
+        personalized interventions — coupon pop-ups, live chat prompts, or simplified checkout flow. The dashboard
+        would connect to a live database instead of static CSVs.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════ TECH STACK ══════════════════════════ -->
+<section class="no-break">
+  <h2><span class="icon">⚙️</span> Tech Stack</h2>
+  <div class="tech-grid">
+    <div class="tech-pill"><div class="name">pandas</div><div class="purpose">Data wrangling</div></div>
+    <div class="tech-pill"><div class="name">numpy</div><div class="purpose">Numerical ops</div></div>
+    <div class="tech-pill"><div class="name">scikit-learn</div><div class="purpose">ML + clustering</div></div>
+    <div class="tech-pill"><div class="name">XGBoost</div><div class="purpose">Best classifier</div></div>
+    <div class="tech-pill"><div class="name">SHAP</div><div class="purpose">Explainability</div></div>
+    <div class="tech-pill"><div class="name">imbalanced-learn</div><div class="purpose">SMOTE</div></div>
+    <div class="tech-pill"><div class="name">scipy</div><div class="purpose">Stats testing</div></div>
+    <div class="tech-pill"><div class="name">plotly</div><div class="purpose">Interactive charts</div></div>
+    <div class="tech-pill"><div class="name">matplotlib</div><div class="purpose">Static plots</div></div>
+    <div class="tech-pill"><div class="name">seaborn</div><div class="purpose">Stat visuals</div></div>
+    <div class="tech-pill"><div class="name">joblib</div><div class="purpose">Model serialization</div></div>
+    <div class="tech-pill"><div class="name">jupyter</div><div class="purpose">Notebook runtime</div></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div>Customer Journey Drop-Off Analyzer &nbsp;·&nbsp; Data Science Project Presentation</div>
+  <div class="badge">March 2026</div>
+</footer>
+
+</body>
+</html>
