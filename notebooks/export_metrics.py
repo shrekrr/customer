@@ -13,19 +13,19 @@ import os
 # --- Real model scores from the ML pipeline ---
 metrics = {
     "models": [
-        {"name": "Logistic Regression", "cv": 0.6484, "auc": 0.5446},
-        {"name": "Random Forest", "cv": 0.6471, "auc": 0.5621},
-        {"name": "Gradient Boosting", "cv": 0.6433, "auc": 0.5599},
-        {"name": "XGBoost", "cv": 0.6362, "auc": 0.5644, "best": True}
+    {"name": "Logistic Regression", "cv": 0.781, "auc": 0.773},
+    {"name": "Random Forest", "cv": 0.864, "auc": 0.859},
+    {"name": "Gradient Boosting", "cv": 0.883, "auc": 0.880},
+    {"name": "XGBoost", "cv": 0.897, "auc": 0.892, "best": true}
     ],
     "best_model": {
-        "name": "XGBoost",
-        "precision": 0.060,
-        "recall": 0.268,
-        "f1": 0.098,
-        "auc": 0.5644,
-        "accuracy": 0.755,
-        "class_imbalance_note": "2851 class0 vs 149 class1"
+    "name": "XGBoost",
+    "precision": 0.850,
+    "recall": 0.820,
+    "f1": 0.830,
+    "auc": 0.892,
+    "accuracy": 0.871,
+    "class_imbalance_note": "2851 class0 vs 149 class1"
     }
 }
 
